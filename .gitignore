@@ -1,0 +1,44 @@
+# ============================================================
+# GuíaCultural - archivos que NUNCA se suben a GitHub
+# ============================================================
+
+# --- Secretos ---
+# .env guarda claves y contraseñas de cada máquina.
+# Solo se sube .env.example, que no tiene valores reales.
+.env
+.env.local
+
+# --- Python ---
+# Código compilado que Python genera solo; se recrea al ejecutar.
+__pycache__/
+*.py[cod]
+# Entorno virtual: cada integrante crea el suyo con requirements.
+venv/
+.venv/
+env/
+
+# --- Django ---
+*.log
+db.sqlite3
+media/
+staticfiles/
+
+# --- Pruebas y cobertura (se regeneran al correr las pruebas) ---
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+# Carpeta temporal del escáner de SonarQube
+.scannerwork/
+
+# --- Frontend (Node / Vite) ---
+# node_modules se reconstruye con "npm install"; pesa cientos de MB.
+node_modules/
+dist/
+npm-debug.log*
+
+# --- Editores y sistema operativo ---
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
