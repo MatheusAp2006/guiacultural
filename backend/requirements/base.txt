@@ -1,0 +1,11 @@
+# Dependencias que el sistema necesita para funcionar.
+# Versiones exactas: los cuatro integrantes deben tener las mismas.
+# Verificadas con Python 3.14 el 30/11/2026.
+
+Django==5.2.19
+djangorestframework==3.16.1
+djangorestframework-simplejwt==5.5.1
+psycopg[binary]==3.3.9
+django-cors-headers==4.9.0
+django-filter==25.2
+python-dotenv==1.2.4
