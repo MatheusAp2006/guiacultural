@@ -1,0 +1,28 @@
+# PostgreSQL para el desarrollo local de GuíaCultural.
+# Es la misma base de datos para los cuatro integrantes.
+#
+#   Levantar:  docker compose up -d
+#   Detener:   docker compose down       (conserva los datos)
+#   Borrar:    docker compose down -v    (BORRA todos los datos)
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: guiacultural_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: guiacultural
+      POSTGRES_USER: guiacultural
+      POSTGRES_PASSWORD: guiacultural
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guiacultural -d guiacultural"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  datos_postgres:
