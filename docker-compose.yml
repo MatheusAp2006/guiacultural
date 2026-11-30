@@ -15,7 +15,10 @@ services:
       POSTGRES_USER: guiacultural
       POSTGRES_PASSWORD: guiacultural
     ports:
-      - "5432:5432"
+      # El puerto del computador se toma de DB_PORT en el .env (5432 si no existe).
+      # El de la derecha es el puerto dentro del contenedor y no cambia.
+      # Si tienes PostgreSQL instalado en Windows, usa en tu .env un puerto libre.
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - datos_postgres:/var/lib/postgresql/data
     healthcheck:
