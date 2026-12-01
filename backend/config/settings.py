@@ -182,3 +182,33 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # CORS - el frontend de Diego corre en otro puerto (Vite usa el 5173)
 # ---------------------------------------------------------------------------
 CORS_ALLOWED_ORIGINS = leer_lista("CORS_ORIGENES", "http://localhost:5173")
+
+# ---------------------------------------------------------------------------
+# Django REST Framework
+# ---------------------------------------------------------------------------
+REST_FRAMEWORK = {
+    # Las peticiones se identifican con el token JWT del encabezado
+    # Authorization: Bearer <token>
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    # Por defecto TODO exige sesión. Cada vista abre el acceso de forma
+    # explícita cuando su historia lo pide. Es más seguro olvidar abrir un
+    # endpoint (alguien se queja y se corrige) que olvidar cerrarlo
+    # (nadie se entera y queda expuesto).
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.IsAuthenticated",
+    ),
+}
+
+
+# ---------------------------------------------------------------------------
+# JWT (requisito 2.2)
+# ---------------------------------------------------------------------------
+from datetime import timedelta  # noqa: E402
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(leer_variable("ACCESS_TOKEN_MINUTOS", "60"))),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=int(leer_variable("REFRESH_TOKEN_DIAS", "7"))),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
