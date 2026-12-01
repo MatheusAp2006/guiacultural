@@ -210,8 +210,19 @@ REST_FRAMEWORK = {
     ),
     # Todos los errores de la API con el mismo formato (core/exceptions.py)
     "EXCEPTION_HANDLER": "core.exceptions.manejador_de_errores",
+    # Todos los listados paginados igual (core/pagination.py)
+    "DEFAULT_PAGINATION_CLASS": "core.pagination.PaginacionEstandar",
+    "PAGE_SIZE": 20,
+    # Filtros disponibles para cualquier listado:
+    #   ?categoria=1        (DjangoFilterBackend, campos exactos)  -> HU03, HU06
+    #   ?search=museo       (SearchFilter, búsqueda de texto)
+    #   ?ordering=nombre    (OrderingFilter, orden)                 -> HU06
+    "DEFAULT_FILTER_BACKENDS": (
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ),
 }
-
 
 # ---------------------------------------------------------------------------
 # JWT (requisito 2.2)
