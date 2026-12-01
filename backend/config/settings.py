@@ -80,7 +80,7 @@ APPS_TERCEROS = [
 ]
 
 APPS_PROPIAS = [
-    # Se van agregando en los siguientes pasos y en los Pull Requests del equipo.
+    "apps.usuarios",
 ]
 
 INSTALLED_APPS = APPS_DJANGO + APPS_TERCEROS + APPS_PROPIAS
@@ -150,6 +150,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+
+# ---------------------------------------------------------------------------
+# Modelo de usuario propio (HU13)
+# ---------------------------------------------------------------------------
+# Debe definirse ANTES de la primera migración. Formato: "label_de_la_app.Modelo"
+AUTH_USER_MODEL = "usuarios.Usuario"
 
 # ---------------------------------------------------------------------------
 # Idioma y zona horaria
