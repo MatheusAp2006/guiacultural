@@ -82,6 +82,12 @@ APPS_TERCEROS = [
 APPS_PROPIAS = [
     "apps.usuarios",
     "core",
+    "apps.categorias",
+    "apps.sitios",
+    "apps.eventos",
+    "apps.rutas",
+    "apps.resenas",
+    "apps.favoritos",
 ]
 
 INSTALLED_APPS = APPS_DJANGO + APPS_TERCEROS + APPS_PROPIAS
