@@ -1,0 +1,201 @@
+{
+    "root_group": {
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                        "rutas 200": {
+                            "id": "db4c3320da9d09cd764682c8acd248b2",
+                            "passes": 1,
+                            "fails": 0,
+                            "name": "rutas 200",
+                            "path": "::setup::rutas 200"
+                        }
+                    },
+                "name": "setup"
+            }
+        },
+        "checks": {
+            "login 200": {
+                "id": "48b06dc5cde7f6ebb606ad7da726a2a5",
+                "passes": 30,
+                "fails": 0,
+                "name": "login 200",
+                "path": "::login 200"
+            },
+            "mis_favoritos 200": {
+                "name": "mis_favoritos 200",
+                "path": "::mis_favoritos 200",
+                "id": "864e67e16afdfacb579235c3c0e023d5",
+                "passes": 765,
+                "fails": 0
+            },
+            "mis_resenas 200": {
+                "name": "mis_resenas 200",
+                "path": "::mis_resenas 200",
+                "id": "898fcb1174905014222e0dae93157e42",
+                "passes": 765,
+                "fails": 0
+            },
+            "guardar favorito 200/201/400": {
+                "id": "1adc5b178a81b88c219f62cb55786f0c",
+                "passes": 765,
+                "fails": 0,
+                "name": "guardar favorito 200/201/400",
+                "path": "::guardar favorito 200/201/400"
+            },
+            "quitar favorito 204/404": {
+                "name": "quitar favorito 204/404",
+                "path": "::quitar favorito 204/404",
+                "id": "fc893dd7304b54111205fcc303deb0ef",
+                "passes": 563,
+                "fails": 0
+            }
+        },
+        "name": "",
+        "path": ""
+    },
+    "metrics": {
+        "http_req_duration{expected_response:true}": {
+            "min": 5.247707,
+            "med": 54.962058,
+            "max": 247.287558,
+            "p(90)": 67.96769060000001,
+            "p(95)": 75.55539019999999,
+            "avg": 49.309570530287296
+        },
+        "iterations": {
+            "count": 765,
+            "rate": 12.733032525142553
+        },
+        "vus_max": {
+            "value": 30,
+            "min": 30,
+            "max": 30
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 2889,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 2889,
+            "rate": 48.08592283024423
+        },
+        "http_req_receiving": {
+            "max": 53.929379,
+            "p(90)": 45.654065,
+            "p(95)": 47.004376799999996,
+            "avg": 31.847337120456878,
+            "min": 0.021219,
+            "med": 41.838763
+        },
+        "data_received": {
+            "count": 1400368,
+            "rate": 23308.406916560558
+        },
+        "http_req_waiting": {
+            "p(90)": 27.143477400000005,
+            "p(95)": 34.25062799999998,
+            "avg": 17.43184432364143,
+            "min": 5.143462,
+            "med": 13.154316,
+            "max": 247.181301
+        },
+        "http_req_blocked": {
+            "max": 4.632229,
+            "p(90)": 0.007934400000000001,
+            "p(95)": 0.0098596,
+            "avg": 0.01139878504672894,
+            "min": 0.00062,
+            "med": 0.004402
+        },
+        "http_req_duration": {
+            "p(90)": 67.96769060000001,
+            "p(95)": 75.55539019999999,
+            "avg": 49.309570530287296,
+            "min": 5.247707,
+            "med": 54.962058,
+            "max": 247.287558,
+            "thresholds": {
+                "p(95)<800": false
+            }
+        },
+        "http_req_duration{name:login}": {
+            "avg": 178.1205139333333,
+            "min": 137.086321,
+            "med": 172.476821,
+            "max": 247.287558,
+            "p(90)": 217.3077575,
+            "p(95)": 230.91873434999997,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "iteration_duration": {
+            "avg": 1187.8638243333314,
+            "min": 1104.216283,
+            "med": 1182.816676,
+            "max": 1489.075748,
+            "p(90)": 1227.3942631999998,
+            "p(95)": 1252.1228068
+        },
+        "http_req_sending": {
+            "max": 2.358334,
+            "p(90)": 0.044851000000000044,
+            "p(95)": 0.06037759999999999,
+            "avg": 0.030389086188992758,
+            "min": 0.003474,
+            "med": 0.019702
+        },
+        "http_req_connecting": {
+            "avg": 0.0034105576323987534,
+            "min": 0,
+            "med": 0,
+            "max": 4.369734,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "vus": {
+            "value": 2,
+            "min": 1,
+            "max": 30
+        },
+        "checks": {
+            "passes": 2889,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.98": false
+            },
+            "value": 1
+        },
+        "data_sent": {
+            "count": 1294197,
+            "rate": 21541.245091427343
+        }
+    },
+    "setup_data": {
+        "rutas": [
+            1
+        ],
+        "sitios": [
+            1,
+            2,
+            3
+        ]
+    }
+}
