@@ -1,12 +1,17 @@
 
 import { useState } from "react";
 import Lugares from "./pages/Lugares";
+import Eventos from "./pages/Eventos";
 
 function App() {
   const [pantalla, setPantalla] = useState("inicio");
 
   if (pantalla === "lugares") {
     return <Lugares volverInicio={() => setPantalla("inicio")} />;
+  }
+
+  if (pantalla === "eventos") {
+    return <Eventos volverInicio={() => setPantalla("inicio")} />;
   }
 
   return (
@@ -33,7 +38,10 @@ function App() {
               Lugares
             </button>
 
-            <button className="hover:text-[#A45C43]">
+            <button
+              onClick={() => setPantalla("eventos")}
+              className="hover:text-[#A45C43]"
+            >
               Eventos
             </button>
 
@@ -101,9 +109,14 @@ function App() {
               </div>
             </button>
 
-            <div className="border-t border-[#CFC8B9] py-6 text-right">
-              <span className="font-serif text-lg">Eventos →</span>
-            </div>
+            <button
+              onClick={() => setPantalla("eventos")}
+              className="group w-full border-t border-[#CFC8B9] py-6 text-right"
+            >
+              <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
+                Eventos →
+              </span>
+            </button>
 
             <div className="border-y border-[#CFC8B9] py-6 text-right">
               <span className="font-serif text-lg">Rutas culturales →</span>
@@ -168,6 +181,12 @@ function App() {
                 <p className="mt-3 text-base leading-7 text-[#686A60]">
                   Descubre actividades, exposiciones y encuentros
                   culturales que puedes visitar.
+                  <button
+                    onClick={() => setPantalla("eventos")}
+                    className="mt-6 border-b border-[#A45C43] pb-1 text-base"
+                  >
+                    Ver eventos →
+                  </button>
                 </p>
               </article>
 
