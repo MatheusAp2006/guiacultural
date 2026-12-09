@@ -1,4 +1,5 @@
 
+import Rutas from "./pages/Rutas";
 import { useState } from "react";
 import Lugares from "./pages/Lugares";
 import Eventos from "./pages/Eventos";
@@ -12,6 +13,10 @@ function App() {
 
   if (pantalla === "eventos") {
     return <Eventos volverInicio={() => setPantalla("inicio")} />;
+  }
+
+  if (pantalla === "rutas") {
+    return <Rutas volverInicio={() => setPantalla("inicio")} />;
   }
 
   return (
@@ -45,7 +50,10 @@ function App() {
               Eventos
             </button>
 
-            <button className="hover:text-[#A45C43]">
+            <button
+              onClick={() => setPantalla("rutas")}
+              className="hover:text-[#A45C43]"
+            >
               Rutas
             </button>
           </div>
@@ -84,7 +92,10 @@ function App() {
                 Explorar lugares →
               </button>
 
-              <button className="border-b border-[#A45C43] pb-1 text-base hover:text-[#A45C43]">
+              <button
+                onClick={() => setPantalla("rutas")}
+                className="border-b border-[#A45C43] pb-1 text-base hover:text-[#A45C43]"
+              >
                 Descubrir rutas
               </button>
             </div>
@@ -118,9 +129,14 @@ function App() {
               </span>
             </button>
 
-            <div className="border-y border-[#CFC8B9] py-6 text-right">
-              <span className="font-serif text-lg">Rutas culturales →</span>
-            </div>
+            <button
+              onClick={() => setPantalla("rutas")}
+              className="group w-full border-y border-[#CFC8B9] py-6 text-right"
+            >
+              <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
+                Rutas culturales →
+              </span>
+            </button>
 
             <p className="mt-8 text-sm leading-6 text-[#858477]">
               Historia, patrimonio y experiencias culturales en un solo lugar.
@@ -141,6 +157,12 @@ function App() {
                 <h2 className="font-serif text-4xl md:text-5xl">
                   Explora la cultura
                 </h2>
+                <button
+                  onClick={() => setPantalla("rutas")}
+                  className="mt-6 border-b border-[#A45C43] pb-1 text-base"
+                >
+                  Ver rutas →
+                </button>
               </div>
 
               <p className="max-w-md text-base leading-7 text-[#686A60]">
@@ -181,13 +203,14 @@ function App() {
                 <p className="mt-3 text-base leading-7 text-[#686A60]">
                   Descubre actividades, exposiciones y encuentros
                   culturales que puedes visitar.
-                  <button
-                    onClick={() => setPantalla("eventos")}
-                    className="mt-6 border-b border-[#A45C43] pb-1 text-base"
-                  >
-                    Ver eventos →
-                  </button>
                 </p>
+
+                <button
+                  onClick={() => setPantalla("eventos")}
+                  className="mt-6 border-b border-[#A45C43] pb-1 text-base"
+                >
+                  Ver eventos →
+                </button>
               </article>
 
               <article className="border-t-2 border-[#30382F] pt-5">
@@ -201,6 +224,12 @@ function App() {
                   Recorre diferentes lugares mediante itinerarios
                   que conectan historia y patrimonio.
                 </p>
+                <button
+                  onClick={() => setPantalla("rutas")}
+                  className="mt-6 border-b border-[#A45C43] pb-1 text-base"
+                >
+                  Ver rutas →
+                </button>
               </article>
 
             </div>
