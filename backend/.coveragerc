@@ -1,0 +1,22 @@
+# Configuración de coverage.py
+# Mide qué porcentaje del código ejecutan las pruebas.
+# SonarQube lee el coverage.xml que se genera con esta configuración.
+
+[run]
+# Medir todo el código del backend
+source = .
+# Rutas relativas: SonarQube corre en Docker y no conoce C:\Users\...
+relative_files = True
+# No medir código generado ni las pruebas mismas
+omit =
+    */migrations/*
+    */tests.py
+    manage.py
+    config/asgi.py
+    config/wsgi.py
+    venv/*
+    */venv/*
+
+[report]
+# Mostrar las líneas que ninguna prueba ejecuta
+show_missing = True
