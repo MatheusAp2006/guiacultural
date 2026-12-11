@@ -1,8 +1,8 @@
 """
 Serializers de usuarios y autenticación (HU13).
 
-Responsable: Matheus Aponte.
 """
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth import password_validation
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -69,8 +69,9 @@ class RegistroSerializer(serializers.ModelSerializer):
         )
         try:
             password_validation.validate_password(datos["password"], usuario_temporal)
-        except Exception as error:
-            # Se reporta en el campo password para que el frontend lo muestre ahí.
+        except DjangoValidationError as error:
+            # Solo se capturan los errores de validación de contraseña.
+            # Cualquier otro error debe verse tal cual, no como "contraseña inválida".
             raise serializers.ValidationError({"password": list(error.messages)})
         return datos
 
