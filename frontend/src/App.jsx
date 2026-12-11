@@ -1,24 +1,5 @@
 
-import Rutas from "./pages/Rutas";
-import { useState } from "react";
-import Lugares from "./pages/Lugares";
-import Eventos from "./pages/Eventos";
-
 function App() {
-  const [pantalla, setPantalla] = useState("inicio");
-
-  if (pantalla === "lugares") {
-    return <Lugares volverInicio={() => setPantalla("inicio")} />;
-  }
-
-  if (pantalla === "eventos") {
-    return <Eventos volverInicio={() => setPantalla("inicio")} />;
-  }
-
-  if (pantalla === "rutas") {
-    return <Rutas volverInicio={() => setPantalla("inicio")} />;
-  }
-
   return (
     <div className="min-h-screen bg-[#F2EFE6] text-[#30382F]">
 
@@ -26,41 +7,34 @@ function App() {
       <header className="border-b border-[#D8D2C5]">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-8 py-6">
 
-          <a
-            href="#inicio"
-            onClick={() => setPantalla("inicio")}
-            className="text-xl font-bold tracking-tight"
-          >
+          <a href="#inicio" className="text-xl font-bold tracking-tight">
             GUÍA<span className="font-normal">CULTURAL</span>
           </a>
 
           <div className="hidden items-center gap-9 text-base md:flex">
-            <button onClick={() => setPantalla("inicio")} className="hover:text-[#A45C43]">
+            <a href="#inicio" className="hover:text-[#A45C43]">
               Inicio
-            </button>
+            </a>
 
-            <button onClick={() => setPantalla("lugares")} className="hover:text-[#A45C43]">
+            <a href="#lugares" className="hover:text-[#A45C43]">
               Lugares
-            </button>
+            </a>
 
-            <button
-              onClick={() => setPantalla("eventos")}
-              className="hover:text-[#A45C43]"
-            >
+            <a href="#eventos" className="hover:text-[#A45C43]">
               Eventos
-            </button>
+            </a>
 
-            <button
-              onClick={() => setPantalla("rutas")}
-              className="hover:text-[#A45C43]"
-            >
+            <a href="#rutas" className="hover:text-[#A45C43]">
               Rutas
-            </button>
+            </a>
           </div>
 
-          <button className="border border-[#30382F] px-5 py-2 transition hover:bg-[#30382F] hover:text-[#F2EFE6]">
+          <a
+            href="#login"
+            className="border border-[#30382F] px-5 py-2 text-base transition hover:bg-[#30382F] hover:text-[#F2EFE6]"
+          >
             Iniciar sesión
-          </button>
+          </a>
         </nav>
       </header>
 
@@ -70,6 +44,7 @@ function App() {
           id="inicio"
           className="mx-auto grid max-w-7xl gap-16 px-8 py-24 md:grid-cols-[1.5fr_0.7fr] md:py-32"
         >
+
           <div>
             <p className="mb-8 text-base font-semibold uppercase tracking-[0.25em] text-[#A45C43]">
               Una guía para descubrir
@@ -85,19 +60,19 @@ function App() {
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-6">
-              <button
-                onClick={() => setPantalla("lugares")}
+              <a
+                href="#lugares"
                 className="bg-[#30382F] px-7 py-3 text-base text-white transition hover:bg-[#A45C43]"
               >
                 Explorar lugares →
-              </button>
+              </a>
 
-              <button
-                onClick={() => setPantalla("rutas")}
+              <a
+                href="#rutas"
                 className="border-b border-[#A45C43] pb-1 text-base hover:text-[#A45C43]"
               >
                 Descubrir rutas
-              </button>
+              </a>
             </div>
           </div>
 
@@ -108,9 +83,9 @@ function App() {
               Explora GuíaCultural
             </p>
 
-            <button
-              onClick={() => setPantalla("lugares")}
-              className="group border-t border-[#CFC8B9] py-6 text-left"
+            <a
+              href="#lugares"
+              className="group border-t border-[#CFC8B9] py-6"
             >
               <div className="flex items-center justify-between">
                 <span className="text-base text-[#A45C43]">01</span>
@@ -118,30 +93,38 @@ function App() {
                   Lugares culturales →
                 </span>
               </div>
-            </button>
+            </a>
 
-            <button
-              onClick={() => setPantalla("eventos")}
-              className="group w-full border-t border-[#CFC8B9] py-6 text-right"
+            <a
+              href="#eventos"
+              className="group border-t border-[#CFC8B9] py-6"
             >
-              <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
-                Eventos →
-              </span>
-            </button>
+              <div className="flex items-center justify-between">
+                <span className="text-base text-[#A45C43]">02</span>
+                <span className="text-xl font-serif transition group-hover:translate-x-2">
+                  Eventos →
+                </span>
+              </div>
+            </a>
 
-            <button
-              onClick={() => setPantalla("rutas")}
-              className="group w-full border-y border-[#CFC8B9] py-6 text-right"
+            <a
+              href="#rutas"
+              className="group border-y border-[#CFC8B9] py-6"
             >
-              <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
-                Rutas culturales →
-              </span>
-            </button>
+              <div className="flex items-center justify-between">
+                <span className="text-base text-[#A45C43]">03</span>
+                <span className="text-lg font-serif transition group-hover:translate-x-2">
+                  Rutas culturales →
+                </span>
+              </div>
+            </a>
 
             <p className="mt-8 text-sm leading-6 text-[#858477]">
               Historia, patrimonio y experiencias culturales en un solo lugar.
             </p>
+
           </aside>
+
         </section>
 
         {/* Sección para explorar */}
@@ -157,12 +140,6 @@ function App() {
                 <h2 className="font-serif text-4xl md:text-5xl">
                   Explora la cultura
                 </h2>
-                <button
-                  onClick={() => setPantalla("rutas")}
-                  className="mt-6 border-b border-[#A45C43] pb-1 text-base"
-                >
-                  Ver rutas →
-                </button>
               </div>
 
               <p className="max-w-md text-base leading-7 text-[#686A60]">
@@ -173,7 +150,7 @@ function App() {
 
             <div className="grid gap-10 md:grid-cols-3">
 
-              <article className="border-t-2 border-[#30382F] pt-5">
+              <article id="lugares" className="border-t-2 border-[#30382F] pt-5">
                 <span className="text-xs text-[#A45C43]">01 / ESPACIOS</span>
 
                 <h3 className="mt-5 font-serif text-2xl">
@@ -185,15 +162,15 @@ function App() {
                   que conservan nuestra historia.
                 </p>
 
-                <button
-                  onClick={() => setPantalla("lugares")}
-                  className="mt-6 border-b border-[#A45C43] pb-1 text-base"
+                <a
+                  href="#lugares"
+                  className="mt-6 inline-block border-b border-[#A45C43] pb-1 text-base"
                 >
                   Ver lugares →
-                </button>
+                </a>
               </article>
 
-              <article className="border-t-2 border-[#30382F] pt-5">
+              <article id="eventos" className="border-t-2 border-[#30382F] pt-5">
                 <span className="text-xs text-[#A45C43]">02 / ACTIVIDADES</span>
 
                 <h3 className="mt-5 font-serif text-2xl">
@@ -205,15 +182,15 @@ function App() {
                   culturales que puedes visitar.
                 </p>
 
-                <button
-                  onClick={() => setPantalla("eventos")}
-                  className="mt-6 border-b border-[#A45C43] pb-1 text-base"
+                <a
+                  href="#eventos"
+                  className="mt-6 inline-block border-b border-[#A45C43] pb-1 text-base"
                 >
                   Ver eventos →
-                </button>
+                </a>
               </article>
 
-              <article className="border-t-2 border-[#30382F] pt-5">
+              <article id="rutas" className="border-t-2 border-[#30382F] pt-5">
                 <span className="text-xs text-[#A45C43]">03 / RECORRIDOS</span>
 
                 <h3 className="mt-5 font-serif text-2xl">
@@ -224,18 +201,21 @@ function App() {
                   Recorre diferentes lugares mediante itinerarios
                   que conectan historia y patrimonio.
                 </p>
-                <button
-                  onClick={() => setPantalla("rutas")}
-                  className="mt-6 border-b border-[#A45C43] pb-1 text-base"
+
+                <a
+                  href="#rutas"
+                  className="mt-6 inline-block border-b border-[#A45C43] pb-1 text-base"
                 >
                   Ver rutas →
-                </button>
+                </a>
               </article>
 
             </div>
           </div>
         </section>
       </main>
+
+      
 
       {/* Pie de página */}
       <footer className="border-t border-[#D8D2C5]">
@@ -246,7 +226,7 @@ function App() {
       </footer>
 
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
