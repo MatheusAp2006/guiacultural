@@ -2,8 +2,9 @@
 Pruebas unitarias de sitios culturales (HU02, HU03, HU04).
 
 Criterios cubiertos:
-  HU02  registro y edición de sitios, latitud/longitud (CP01, CP02), URL (CP03)
-  HU03  consulta pública de sitios activos y detalle
+  HU02  registro y edición de sitios, latitud/longitud (CP01, CP02), URL (CP03),
+        rechazo de categoría inactiva
+  HU03  consulta pública de sitios activos y detalle con promedio de reseñas
   HU04  búsqueda por nombre/dirección y filtro por categoría
   CP07  borrado lógico conserva el registro en inactivos
 
@@ -16,6 +17,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.categorias.models import Categoria
+from apps.resenas.models import Resena
 from apps.sitios.models import SitioCultural
 from apps.usuarios.models import Rol, Usuario
 
@@ -72,6 +74,12 @@ class SitiosTests(APITestCase):
         self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED)
         self.assertEqual(respuesta.data["categoria_nombre"], "Bibliotecas")
 
+    def test_crear_sitio_con_categoria_inactiva_se_rechaza(self):
+        self.bibliotecas.desactivar()
+        respuesta = self.client.post(self.url, self.datos_validos(), format="json")
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("categoria", respuesta.data["errores"])
+
     def test_cp01_latitud_fuera_de_rango_se_rechaza(self):
         respuesta = self.client.post(
             self.url, self.datos_validos(latitud="95.123456"), format="json"
@@ -113,6 +121,21 @@ class SitiosTests(APITestCase):
             format="json",
         )
         self.assertEqual(resp_patch.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_hu03_detalle_sitio_incluye_calificacion_de_resenas(self):
+        Resena.objects.create(
+            usuario=self.visitante,
+            sitio=self.museo_oro,
+            puntuacion=5,
+            comentario="Excelente museo",
+        )
+        self.client.force_authenticate(None)
+
+        respuesta = self.client.get(reverse("sitio-detail", args=[self.museo_oro.id]))
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        self.assertIn("calificacion", respuesta.data)
+        self.assertEqual(respuesta.data["calificacion"]["total"], 1)
+        self.assertEqual(float(respuesta.data["calificacion"]["promedio"]), 5.0)
 
     def test_hu03_y_hu04_consulta_publica_y_filtro_categoria(self):
         SitioCultural.objects.create(**{
