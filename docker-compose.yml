@@ -27,5 +27,23 @@ services:
       timeout: 5s
       retries: 5
 
+  # SonarQube: análisis de calidad del código (requisito 5.5).
+  # No arranca con "docker compose up -d"; solo con el perfil "calidad":
+  #   docker compose --profile calidad up -d sonarqube
+  # Interfaz web: http://localhost:9000  (primer ingreso: admin / admin)
+  sonarqube:
+    image: sonarqube:community
+    container_name: guiacultural_sonarqube
+    profiles: ["calidad"]
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube_datos:/opt/sonarqube/data
+      - sonarqube_extensiones:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+
 volumes:
   datos_postgres:
+  sonarqube_datos:
+  sonarqube_extensiones:
+  sonarqube_logs:
