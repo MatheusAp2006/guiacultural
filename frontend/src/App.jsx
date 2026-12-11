@@ -3,9 +3,36 @@ import Rutas from "./pages/Rutas";
 import { useState } from "react";
 import Lugares from "./pages/Lugares";
 import Eventos from "./pages/Eventos";
+import Login from "./pages/Login";
+import Registro from "./pages/Registro";
 
 function App() {
   const [pantalla, setPantalla] = useState("inicio");
+
+  const [usuario, setUsuario] = useState(null);
+
+  if (pantalla === "login") {
+    return (
+      <Login
+        volverInicio={() => setPantalla("inicio")}
+        irRegistro={() => setPantalla("registro")}
+        alIniciarSesion={(datos) => {
+          setUsuario(datos);
+          setPantalla("inicio");
+        }}
+      />
+    );
+  }
+
+  if (pantalla === "registro") {
+  return (
+    <Registro
+      volverInicio={() => setPantalla("inicio")}
+      irLogin={() => setPantalla("login")}
+      alRegistrarse={() => setPantalla("login")}
+    />
+  );
+}
 
   if (pantalla === "lugares") {
     return <Lugares volverInicio={() => setPantalla("inicio")} />;
@@ -58,7 +85,10 @@ function App() {
             </button>
           </div>
 
-          <button className="border border-[#30382F] px-5 py-2 transition hover:bg-[#30382F] hover:text-[#F2EFE6]">
+          <button
+            onClick={() => setPantalla("login")}
+            className="border border-[#30382F] px-5 py-2 transition hover:bg-[#30382F] hover:text-[#F2EFE6]"
+          >
             Iniciar sesión
           </button>
         </nav>
