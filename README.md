@@ -316,6 +316,50 @@ python manage.py test
 
 ---
 
+## Cobertura y calidad del código (SonarQube)
+
+### Cobertura de pruebas
+
+Desde `backend/`, con el entorno virtual activo y la base de datos encendida:
+
+```powershell
+coverage run manage.py test   # ejecuta las pruebas midiendo qué líneas se usan
+coverage report               # tabla por archivo en la terminal
+coverage xml                  # genera coverage.xml para SonarQube
+```
+
+La configuración está en `backend/.coveragerc` (excluye migraciones y archivos de pruebas).
+
+### Análisis con SonarQube
+
+1. Levantar SonarQube (solo hace falta para el análisis, consume unos 2 GB de RAM):
+
+   ```powershell
+   docker compose --profile calidad up -d sonarqube
+   ```
+
+   Interfaz: http://localhost:9000. El primer ingreso es `admin` / `admin`.
+
+2. Generar un token en SonarQube (My Account → Security → Project Analysis Token).
+   **El token no se sube al repositorio.**
+
+3. Desde `backend/`, después de generar `coverage.xml`:
+
+   ```powershell
+   $env:SONAR_TOKEN = "tu_token"
+   docker run --rm -e SONAR_HOST_URL="http://host.docker.internal:9000" -e SONAR_TOKEN=$env:SONAR_TOKEN -v "${PWD}:/usr/src" sonarsource/sonar-scanner-cli
+   ```
+
+La configuración del análisis está en `backend/sonar-project.properties`. Se ejecuta desde
+`backend/` porque las rutas del `coverage.xml` son relativas a esa carpeta.
+
+Para apagar SonarQube: `docker compose --profile calidad stop sonarqube`.
+
+### Último resultado (11/12/2026)
+
+Quality Gate aprobado: 0 problemas de seguridad, confiabilidad y mantenibilidad (nota A),
+95 % de cobertura y 0 % de duplicación.
+
 ## Flujo de trabajo con Git
 
 ```
