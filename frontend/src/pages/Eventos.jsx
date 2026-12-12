@@ -111,8 +111,8 @@ function Eventos({ usuario, navegar, cerrarSesion }) {
             <button
               onClick={() => setCategoriaSeleccionada("")}
               className={`border px-5 py-2 text-sm transition ${categoriaSeleccionada === ""
-                  ? "border-[#30382F] bg-[#30382F] text-[#F2EFE6]"
-                  : "border-[#30382F]/30 hover:border-[#A45C43]"
+                ? "border-[#30382F] bg-[#30382F] text-[#F2EFE6]"
+                : "border-[#30382F]/30 hover:border-[#A45C43]"
                 }`}
             >
               Todos
@@ -125,8 +125,8 @@ function Eventos({ usuario, navegar, cerrarSesion }) {
                   setCategoriaSeleccionada(String(categoria.id))
                 }
                 className={`border px-5 py-2 text-sm transition ${categoriaSeleccionada === String(categoria.id)
-                    ? "border-[#30382F] bg-[#30382F] text-[#F2EFE6]"
-                    : "border-[#30382F]/30 hover:border-[#A45C43]"
+                  ? "border-[#30382F] bg-[#30382F] text-[#F2EFE6]"
+                  : "border-[#30382F]/30 hover:border-[#A45C43]"
                   }`}
               >
                 {categoria.nombre}
@@ -180,7 +180,9 @@ function Eventos({ usuario, navegar, cerrarSesion }) {
                   <div className="space-y-2 border-t border-[#30382F]/20 pt-4 text-sm">
                     <p>
                       <span className="font-semibold">Fecha:</span>{" "}
-                      {evento.fecha || "No especificada"}
+                      {evento.fecha
+                        ? new Date(`${evento.fecha}T00:00:00`).toLocaleDateString("es-CO")
+                        : "No especificada"}
                     </p>
 
                     <p>
@@ -198,7 +200,7 @@ function Eventos({ usuario, navegar, cerrarSesion }) {
                       {evento.categoria_nombre || "Sin categoría"}
                     </p>
                   </div>
-                  
+
                   <Resenas
                     tipo="evento"
                     elementoId={evento.id}

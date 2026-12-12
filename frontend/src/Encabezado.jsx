@@ -46,16 +46,94 @@ function Encabezado({ pantalla, usuario, navegar, cerrarSesion }) {
                             Hola, {usuario.first_name || usuario.username}
                         </span>
 
+                        {usuario.rol === "ADMIN" && (
+                            <>
+                                <button
+                                    onClick={() => navegar("usuarios")}
+                                    className={
+                                        pantalla === "usuarios"
+                                            ? "text-sm text-[#A45C43]"
+                                            : "text-sm transition hover:text-[#A45C43]"
+                                    }
+                                >
+                                    Usuarios
+                                </button>
+
+                                <button
+                                    onClick={() => navegar("categorias")}
+                                    className={
+                                        pantalla === "categorias"
+                                            ? "text-sm text-[#A45C43]"
+                                            : "text-sm transition hover:text-[#A45C43]"
+                                    }
+                                >
+                                    Categorías
+                                </button>
+
+                                <button
+                                    onClick={() => navegar("sitios-admin")}
+                                    className={
+                                        pantalla === "sitios-admin"
+                                            ? "text-sm text-[#A45C43]"
+                                            : "text-sm transition hover:text-[#A45C43]"
+                                    }
+                                >
+                                    Sitios
+                                </button>
+
+                                <button
+                                    onClick={() => navegar("eventos-admin")}
+                                    className={
+                                        pantalla === "eventos-admin"
+                                            ? "text-sm text-[#A45C43]"
+                                            : "text-sm transition hover:text-[#A45C43]"
+                                    }
+                                >
+                                    Administrar eventos
+                                </button>
+
+                                <button
+                                    onClick={() => navegar("rutas-admin")}
+                                    className={
+                                        pantalla === "rutas-admin"
+                                            ? "text-sm text-[#A45C43]"
+                                            : "text-sm transition hover:text-[#A45C43]"
+                                    }
+                                >
+                                    Administrar rutas
+                                </button>
+                            </>
+                        )}
+
                         <button
                             onClick={() => navegar("favoritos")}
-                            className={pantalla === "favoritos" ? "text-sm text-[#A45C43]" : "text-sm transition hover:text-[#A45C43]"}
+                            className={
+                                pantalla === "favoritos"
+                                    ? "text-sm text-[#A45C43]"
+                                    : "text-sm transition hover:text-[#A45C43]"
+                            }
                         >
                             Favoritos
                         </button>
 
                         <button
+                            onClick={() => navegar("mis-resenas")}
+                            className={
+                                pantalla === "mis-resenas"
+                                    ? "text-sm text-[#A45C43]"
+                                    : "text-sm transition hover:text-[#A45C43]"
+                            }
+                        >
+                            Mis reseñas
+                        </button>
+
+                        <button
                             onClick={() => navegar("perfil")}
-                            className="text-sm transition hover:text-[#A45C43]"
+                            className={
+                                pantalla === "perfil"
+                                    ? "text-sm text-[#A45C43]"
+                                    : "text-sm transition hover:text-[#A45C43]"
+                            }
                         >
                             Mi perfil
                         </button>

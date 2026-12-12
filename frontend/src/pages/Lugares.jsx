@@ -267,8 +267,8 @@ function Lugares({ usuario, navegar, cerrarSesion }) {
             <button
               onClick={() => setCategoriaSeleccionada("todas")}
               className={`border px-5 py-2 transition ${categoriaSeleccionada === "todas"
-                  ? "border-[#30382F] bg-[#30382F] text-white"
-                  : "border-[#CFC8B9] hover:border-[#A45C43]"
+                ? "border-[#30382F] bg-[#30382F] text-white"
+                : "border-[#CFC8B9] hover:border-[#A45C43]"
                 }`}
             >
               Todas
@@ -281,8 +281,8 @@ function Lugares({ usuario, navegar, cerrarSesion }) {
                   setCategoriaSeleccionada(String(categoria.id))
                 }
                 className={`border px-5 py-2 transition ${categoriaSeleccionada === String(categoria.id)
-                    ? "border-[#30382F] bg-[#30382F] text-white"
-                    : "border-[#CFC8B9] hover:border-[#A45C43]"
+                  ? "border-[#30382F] bg-[#30382F] text-white"
+                  : "border-[#CFC8B9] hover:border-[#A45C43]"
                   }`}
               >
                 {categoria.nombre}
@@ -387,10 +387,12 @@ function Lugares({ usuario, navegar, cerrarSesion }) {
 
                       <p>
                         <strong>Entrada:</strong>{" "}
-                        {lugar.costo_entrada === 0
+                        {lugar.costo_entrada !== null &&
+                          Number(lugar.costo_entrada) === 0
                           ? "Gratuita"
-                          : lugar.costo_entrada
-                            ? lugar.costo_entrada
+                          : lugar.costo_entrada !== null &&
+                            lugar.costo_entrada !== ""
+                            ? `$${Number(lugar.costo_entrada).toLocaleString("es-CO")}`
                             : "Por consultar"}
                       </p>
 
@@ -400,8 +402,8 @@ function Lugares({ usuario, navegar, cerrarSesion }) {
                       onClick={() => cambiarFavorito(lugar)}
                       disabled={estaProcesando}
                       className={`mt-6 w-full border px-5 py-3 text-sm transition ${esFavorito
-                          ? "border-[#A45C43] bg-[#A45C43] text-white"
-                          : "border-[#CFC8B9] hover:border-[#A45C43] hover:text-[#A45C43]"
+                        ? "border-[#A45C43] bg-[#A45C43] text-white"
+                        : "border-[#CFC8B9] hover:border-[#A45C43] hover:text-[#A45C43]"
                         } disabled:cursor-not-allowed disabled:opacity-50`}
                     >
                       {estaProcesando
