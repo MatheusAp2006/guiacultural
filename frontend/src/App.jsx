@@ -6,6 +6,8 @@ import Eventos from "./pages/Eventos";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
 import Encabezado from "./Encabezado";
+import Perfil from "./pages/Perfil";
+import Favoritos from "./pages/Favoritos";
 
 function App() {
   const [pantalla, setPantalla] = useState("inicio");
@@ -21,6 +23,29 @@ function App() {
       if (!access) {
         setUsuario(null);
         setVerificandoSesion(false);
+        if (pantalla === "perfil") {
+          return (
+            <Perfil
+              usuario={usuario}
+              navegar={setPantalla}
+              cerrarSesion={cerrarSesion}
+              actualizarUsuario={(datos) => {
+                setUsuario(datos);
+                localStorage.setItem("usuario", JSON.stringify(datos));
+              }}
+            />
+          );
+        }
+
+        if (pantalla === "favoritos") {
+          return (
+            <Favoritos
+              usuario={usuario}
+              navegar={setPantalla}
+              cerrarSesion={cerrarSesion}
+            />
+          );
+        }
         return;
       }
 
@@ -240,10 +265,10 @@ function App() {
               className="group w-full border-t border-[#CFC8B9] py-6 text-right"
             >
               <div className="flex items-center justify-between">
-              <span className="text-base text-[#A45C43]">02</span>
-              <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
-                Eventos →
-              </span>
+                <span className="text-base text-[#A45C43]">02</span>
+                <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
+                  Eventos →
+                </span>
               </div>
             </button>
 
