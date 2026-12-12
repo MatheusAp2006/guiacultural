@@ -30,6 +30,7 @@ function Login({ volverInicio, irRegistro, alIniciarSesion }) {
 
       localStorage.setItem("access", datos.access);
       localStorage.setItem("refresh", datos.refresh);
+      localStorage.setItem("usuario", JSON.stringify(datos.usuario));
 
       alIniciarSesion(datos.usuario);
     } catch (error) {

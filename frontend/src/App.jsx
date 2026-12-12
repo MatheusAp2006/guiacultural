@@ -1,15 +1,120 @@
 
+import { useEffect, useState } from "react";
 import Rutas from "./pages/Rutas";
-import { useState } from "react";
 import Lugares from "./pages/Lugares";
 import Eventos from "./pages/Eventos";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
+import Encabezado from "./Encabezado";
 
 function App() {
   const [pantalla, setPantalla] = useState("inicio");
-
   const [usuario, setUsuario] = useState(null);
+  const [verificandoSesion, setVerificandoSesion] = useState(true);
+
+  useEffect(() => {
+    const verificarSesion = async () => {
+      const access = localStorage.getItem("access");
+      const refresh = localStorage.getItem("refresh");
+      const usuarioGuardado = localStorage.getItem("usuario");
+
+      if (!access) {
+        setUsuario(null);
+        setVerificandoSesion(false);
+        return;
+      }
+
+      try {
+        let token = access;
+
+        let respuesta = await fetch(
+          "http://127.0.0.1:8000/api/auth/yo/",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        // Si el access venció, intentamos renovarlo.
+        if (respuesta.status === 401 && refresh) {
+          const renovacion = await fetch(
+            "http://127.0.0.1:8000/api/auth/refresh/",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ refresh }),
+            }
+          );
+
+          if (renovacion.ok) {
+            const datosToken = await renovacion.json();
+            token = datosToken.access;
+
+            localStorage.setItem("access", token);
+
+            respuesta = await fetch(
+              "http://127.0.0.1:8000/api/auth/yo/",
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              }
+            );
+          }
+        }
+
+        if (respuesta.ok) {
+          const datosUsuario = await respuesta.json();
+
+          setUsuario(datosUsuario);
+          localStorage.setItem(
+            "usuario",
+            JSON.stringify(datosUsuario)
+          );
+        } else if (respuesta.status === 401) {
+          localStorage.removeItem("access");
+          localStorage.removeItem("refresh");
+          localStorage.removeItem("usuario");
+          setUsuario(null);
+        } else {
+          setUsuario(
+            usuarioGuardado ? JSON.parse(usuarioGuardado) : null
+          );
+        }
+      } catch (error) {
+        console.error("Error al verificar la sesión:", error);
+
+        // Si el servidor no responde, conservamos los datos locales.
+        setUsuario(
+          usuarioGuardado ? JSON.parse(usuarioGuardado) : null
+        );
+      } finally {
+        setVerificandoSesion(false);
+      }
+    };
+
+    verificarSesion();
+  }, []);
+
+  const cerrarSesion = () => {
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
+    localStorage.removeItem("usuario");
+
+    setUsuario(null);
+    setPantalla("inicio");
+  };
+
+  if (verificandoSesion) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F2EFE6] text-[#30382F]">
+        <p className="text-lg">Verificando sesión...</p>
+      </div>
+    );
+  }
 
   if (pantalla === "login") {
     return (
@@ -25,74 +130,54 @@ function App() {
   }
 
   if (pantalla === "registro") {
-  return (
-    <Registro
-      volverInicio={() => setPantalla("inicio")}
-      irLogin={() => setPantalla("login")}
-      alRegistrarse={() => setPantalla("login")}
-    />
-  );
-}
+    return (
+      <Registro
+        volverInicio={() => setPantalla("inicio")}
+        irLogin={() => setPantalla("login")}
+        alRegistrarse={() => setPantalla("login")}
+      />
+    );
+  }
 
   if (pantalla === "lugares") {
-    return <Lugares volverInicio={() => setPantalla("inicio")} />;
+    return (
+      <Lugares
+        usuario={usuario}
+        navegar={setPantalla}
+        cerrarSesion={cerrarSesion}
+      />
+    );
   }
 
   if (pantalla === "eventos") {
-    return <Eventos volverInicio={() => setPantalla("inicio")} />;
+    return (
+      <Eventos
+        usuario={usuario}
+        navegar={setPantalla}
+        cerrarSesion={cerrarSesion}
+      />
+    );
   }
 
   if (pantalla === "rutas") {
-    return <Rutas volverInicio={() => setPantalla("inicio")} />;
+    return (
+      <Rutas
+        usuario={usuario}
+        navegar={setPantalla}
+        cerrarSesion={cerrarSesion}
+      />
+    );
   }
 
   return (
     <div className="min-h-screen bg-[#F2EFE6] text-[#30382F]">
 
-      {/* Encabezado */}
-      <header className="border-b border-[#D8D2C5]">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-8 py-6">
-
-          <a
-            href="#inicio"
-            onClick={() => setPantalla("inicio")}
-            className="text-xl font-bold tracking-tight"
-          >
-            GUÍA<span className="font-normal">CULTURAL</span>
-          </a>
-
-          <div className="hidden items-center gap-9 text-base md:flex">
-            <button onClick={() => setPantalla("inicio")} className="hover:text-[#A45C43]">
-              Inicio
-            </button>
-
-            <button onClick={() => setPantalla("lugares")} className="hover:text-[#A45C43]">
-              Lugares
-            </button>
-
-            <button
-              onClick={() => setPantalla("eventos")}
-              className="hover:text-[#A45C43]"
-            >
-              Eventos
-            </button>
-
-            <button
-              onClick={() => setPantalla("rutas")}
-              className="hover:text-[#A45C43]"
-            >
-              Rutas
-            </button>
-          </div>
-
-          <button
-            onClick={() => setPantalla("login")}
-            className="border border-[#30382F] px-5 py-2 transition hover:bg-[#30382F] hover:text-[#F2EFE6]"
-          >
-            Iniciar sesión
-          </button>
-        </nav>
-      </header>
+      <Encabezado
+        pantalla={pantalla}
+        usuario={usuario}
+        navegar={setPantalla}
+        cerrarSesion={cerrarSesion}
+      />
 
       {/* Presentación */}
       <main>
@@ -154,18 +239,24 @@ function App() {
               onClick={() => setPantalla("eventos")}
               className="group w-full border-t border-[#CFC8B9] py-6 text-right"
             >
+              <div className="flex items-center justify-between">
+              <span className="text-base text-[#A45C43]">02</span>
               <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
                 Eventos →
               </span>
+              </div>
             </button>
 
             <button
               onClick={() => setPantalla("rutas")}
               className="group w-full border-y border-[#CFC8B9] py-6 text-right"
             >
-              <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
-                Rutas culturales →
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-base text-[#A45C43]">03</span>
+                <span className="font-serif text-lg transition group-hover:text-[#A45C43]">
+                  Rutas culturales →
+                </span>
+              </div>
             </button>
 
             <p className="mt-8 text-sm leading-6 text-[#858477]">
@@ -187,6 +278,7 @@ function App() {
                 <h2 className="font-serif text-4xl md:text-5xl">
                   Explora la cultura
                 </h2>
+
                 <button
                   onClick={() => setPantalla("rutas")}
                   className="mt-6 border-b border-[#A45C43] pb-1 text-base"
@@ -254,6 +346,7 @@ function App() {
                   Recorre diferentes lugares mediante itinerarios
                   que conectan historia y patrimonio.
                 </p>
+
                 <button
                   onClick={() => setPantalla("rutas")}
                   className="mt-6 border-b border-[#A45C43] pb-1 text-base"

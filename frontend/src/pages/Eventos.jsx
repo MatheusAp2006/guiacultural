@@ -1,7 +1,9 @@
 
 import { useEffect, useState } from "react";
+import Encabezado from "../Encabezado";
+import Resenas from "../components/Resenas";
 
-function Eventos({ volverInicio }) {
+function Eventos({ usuario, navegar, cerrarSesion }) {
   const [eventos, setEventos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [busqueda, setBusqueda] = useState("");
@@ -12,6 +14,9 @@ function Eventos({ volverInicio }) {
   useEffect(() => {
     async function cargarDatos() {
       try {
+        setCargando(true);
+        setError("");
+
         const [respuestaEventos, respuestaCategorias] = await Promise.all([
           fetch("http://127.0.0.1:8000/api/eventos/"),
           fetch("http://127.0.0.1:8000/api/categorias/"),
@@ -24,8 +29,17 @@ function Eventos({ volverInicio }) {
         const datosEventos = await respuestaEventos.json();
         const datosCategorias = await respuestaCategorias.json();
 
-        setEventos(datosEventos.resultados || []);
-        setCategorias(datosCategorias.resultados || []);
+        setEventos(
+          Array.isArray(datosEventos)
+            ? datosEventos
+            : datosEventos.resultados || datosEventos.results || []
+        );
+
+        setCategorias(
+          Array.isArray(datosCategorias)
+            ? datosCategorias
+            : datosCategorias.resultados || datosCategorias.results || []
+        );
       } catch (error) {
         setError("No pudimos cargar los eventos. Intenta nuevamente.");
       } finally {
@@ -37,10 +51,16 @@ function Eventos({ volverInicio }) {
   }, []);
 
   const eventosFiltrados = eventos.filter((evento) => {
+    const texto = busqueda.toLowerCase();
+
+    const nombre = (evento.nombre || "").toLowerCase();
+    const tipo = (evento.tipo || "").toLowerCase();
+    const descripcion = (evento.descripcion || "").toLowerCase();
+
     const coincideBusqueda =
-      evento.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      evento.tipo.toLowerCase().includes(busqueda.toLowerCase()) ||
-      evento.descripcion.toLowerCase().includes(busqueda.toLowerCase());
+      nombre.includes(texto) ||
+      tipo.includes(texto) ||
+      descripcion.includes(texto);
 
     const coincideCategoria =
       categoriaSeleccionada === "" ||
@@ -51,23 +71,12 @@ function Eventos({ volverInicio }) {
 
   return (
     <div className="min-h-screen bg-[#F2EFE6] text-[#30382F]">
-      <header className="border-b border-[#30382F]/20 px-8 py-6">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <button
-            onClick={volverInicio}
-            className="text-xl font-bold tracking-tight"
-          >
-            GUÍA<span className="font-normal">CULTURAL</span>
-          </button>
-
-          <nav className="flex items-center gap-8 text-sm">
-            <button onClick={volverInicio} className="hover:text-[#A45C43]">
-              Inicio
-            </button>
-            <span className="font-semibold text-[#A45C43]">Eventos</span>
-          </nav>
-        </div>
-      </header>
+      <Encabezado
+        pantalla="eventos"
+        usuario={usuario}
+        navegar={navegar}
+        cerrarSesion={cerrarSesion}
+      />
 
       <main className="mx-auto max-w-7xl px-8 py-16">
         <section className="mb-14">
@@ -101,11 +110,10 @@ function Eventos({ volverInicio }) {
           <div className="mt-6 flex flex-wrap gap-3">
             <button
               onClick={() => setCategoriaSeleccionada("")}
-              className={`border px-5 py-2 text-sm transition ${
-                categoriaSeleccionada === ""
+              className={`border px-5 py-2 text-sm transition ${categoriaSeleccionada === ""
                   ? "border-[#30382F] bg-[#30382F] text-[#F2EFE6]"
                   : "border-[#30382F]/30 hover:border-[#A45C43]"
-              }`}
+                }`}
             >
               Todos
             </button>
@@ -116,11 +124,10 @@ function Eventos({ volverInicio }) {
                 onClick={() =>
                   setCategoriaSeleccionada(String(categoria.id))
                 }
-                className={`border px-5 py-2 text-sm transition ${
-                  categoriaSeleccionada === String(categoria.id)
+                className={`border px-5 py-2 text-sm transition ${categoriaSeleccionada === String(categoria.id)
                     ? "border-[#30382F] bg-[#30382F] text-[#F2EFE6]"
                     : "border-[#30382F]/30 hover:border-[#A45C43]"
-                }`}
+                  }`}
               >
                 {categoria.nombre}
               </button>
@@ -173,24 +180,32 @@ function Eventos({ volverInicio }) {
                   <div className="space-y-2 border-t border-[#30382F]/20 pt-4 text-sm">
                     <p>
                       <span className="font-semibold">Fecha:</span>{" "}
-                      {evento.fecha}
+                      {evento.fecha || "No especificada"}
                     </p>
 
                     <p>
                       <span className="font-semibold">Hora:</span>{" "}
-                      {evento.hora}
+                      {evento.hora || "No especificada"}
                     </p>
 
                     <p>
                       <span className="font-semibold">Lugar:</span>{" "}
-                      {evento.sitio_nombre}
+                      {evento.sitio_nombre || "No especificado"}
                     </p>
 
                     <p>
                       <span className="font-semibold">Categoría:</span>{" "}
-                      {evento.categoria_nombre}
+                      {evento.categoria_nombre || "Sin categoría"}
                     </p>
                   </div>
+                  
+                  <Resenas
+                    tipo="evento"
+                    elementoId={evento.id}
+                    usuario={usuario}
+                    navegar={navegar}
+                  />
+
                 </article>
               ))}
             </div>
