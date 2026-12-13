@@ -1,8 +1,11 @@
 # DATOS MINIMOS PARA LAS PRUEBAS K6. SE EJECUTA DESDE backend/:
 #   python manage.py shell < ../pruebas/k6/preparar_datos.py
-from datetime import time
+from datetime import time, timedelta
+
+from django.utils import timezone
 
 from apps.categorias.models import Categoria
+from apps.eventos.models import EventoCultural
 from apps.rutas.models import RutaCultural, RutaSitio
 from apps.sitios.models import SitioCultural
 from apps.usuarios.models import Usuario
@@ -32,7 +35,19 @@ if creada:
     for orden, sitio in enumerate(sitios[:3], start=1):
         RutaSitio.objects.create(ruta=ruta, sitio=sitio, orden=orden)
 
-if not Usuario.objects.filter(username="visitante_k6").exists():
-    Usuario.objects.create_user("visitante_k6", "visitante_k6@guiacultural.co", "Cultura2026!")
+EVENTOS = [("Concierto andino", "Concierto", 0, 5), ("Exposición nocturna", "Exposición", 3, 12)]
+for nombre, tipo, indice_sitio, dias in EVENTOS:
+    EventoCultural.objects.get_or_create(
+        nombre=nombre,
+        defaults={
+            "sitio": sitios[indice_sitio], "categoria": categoria, "tipo": tipo, "descripcion": nombre,
+            "fecha": timezone.localdate() + timedelta(days=dias), "hora": time(18),
+        },
+    )
 
-print(f"Listo: {len(sitios)} sitios, ruta '{ruta}' y usuario visitante_k6")
+# VISITANTES PARA EL LOGIN CONCURRENTE: visitante_k6 Y visitante_k6_1 ... visitante_k6_10
+for nombre in ["visitante_k6"] + [f"visitante_k6_{i}" for i in range(1, 11)]:
+    if not Usuario.objects.filter(username=nombre).exists():
+        Usuario.objects.create_user(nombre, f"{nombre}@guiacultural.co", "Cultura2026!")
+
+print(f"Listo: {len(sitios)} sitios, {len(EVENTOS)} eventos, ruta '{ruta}' y 11 visitantes de prueba")

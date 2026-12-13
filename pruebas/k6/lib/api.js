@@ -32,3 +32,10 @@ export function sitiosDeLasRutas() {
 }
 
 export const alAzar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+// IDS DE UN LISTADO (PAGINADO O NO)
+export function idsDe(ruta, nombre) {
+  const cuerpo = consultar(ruta, nombre).json();
+  const lista = Array.isArray(cuerpo) ? cuerpo : cuerpo.resultados;
+  return lista.map((x) => x.id);
+}
