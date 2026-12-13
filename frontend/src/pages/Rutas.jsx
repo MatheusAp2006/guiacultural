@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from "react";
+import Encabezado from "../Encabezado";
 
-function Rutas({ volverInicio }) {
+function Rutas({ usuario, navegar, cerrarSesion }) {
   const [rutas, setRutas] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [busqueda, setBusqueda] = useState("");
@@ -12,6 +13,9 @@ function Rutas({ volverInicio }) {
   useEffect(() => {
     async function cargarDatos() {
       try {
+        setCargando(true);
+        setError("");
+
         const [respuestaRutas, respuestaCategorias] = await Promise.all([
           fetch("http://127.0.0.1:8000/api/rutas/"),
           fetch("http://127.0.0.1:8000/api/categorias/"),
@@ -24,8 +28,17 @@ function Rutas({ volverInicio }) {
         const datosRutas = await respuestaRutas.json();
         const datosCategorias = await respuestaCategorias.json();
 
-        setRutas(datosRutas.resultados || []);
-        setCategorias(datosCategorias.resultados || []);
+        setRutas(
+          Array.isArray(datosRutas)
+            ? datosRutas
+            : datosRutas.resultados || datosRutas.results || []
+        );
+
+        setCategorias(
+          Array.isArray(datosCategorias)
+            ? datosCategorias
+            : datosCategorias.resultados || datosCategorias.results || []
+        );
       } catch (error) {
         setError("No pudimos cargar las rutas. Intenta nuevamente.");
       } finally {
@@ -37,9 +50,12 @@ function Rutas({ volverInicio }) {
   }, []);
 
   const rutasFiltradas = rutas.filter((ruta) => {
+    const nombre = (ruta.nombre || "").toLowerCase();
+    const descripcion = (ruta.descripcion || "").toLowerCase();
+    const texto = busqueda.toLowerCase();
+
     const coincideBusqueda =
-      ruta.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      ruta.descripcion.toLowerCase().includes(busqueda.toLowerCase());
+      nombre.includes(texto) || descripcion.includes(texto);
 
     const coincideCategoria =
       categoriaSeleccionada === "" ||
@@ -50,23 +66,12 @@ function Rutas({ volverInicio }) {
 
   return (
     <div className="min-h-screen bg-[#F2EFE6] text-[#30382F]">
-      <header className="border-b border-[#D8D2C5] px-8 py-6">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <button
-            onClick={volverInicio}
-            className="text-xl font-bold tracking-tight"
-          >
-            GUÍA<span className="font-normal">CULTURAL</span>
-          </button>
-
-          <nav className="flex items-center gap-8 text-sm">
-            <button onClick={volverInicio} className="hover:text-[#A45C43]">
-              Inicio
-            </button>
-            <span className="font-semibold text-[#A45C43]">Rutas</span>
-          </nav>
-        </div>
-      </header>
+      <Encabezado
+        pantalla="rutas"
+        usuario={usuario}
+        navegar={navegar}
+        cerrarSesion={cerrarSesion}
+      />
 
       <main className="mx-auto max-w-7xl px-8 py-16">
         <section className="mb-14">
@@ -160,7 +165,7 @@ function Rutas({ volverInicio }) {
                   className="border border-[#30382F]/20 p-6 transition hover:border-[#A45C43]"
                 >
                   <p className="mb-3 text-xs uppercase tracking-widest text-[#A45C43]">
-                    {ruta.categoria_nombre}
+                    {ruta.categoria_nombre || "Sin categoría"}
                   </p>
 
                   <h3 className="mb-3 font-serif text-2xl">
@@ -177,21 +182,27 @@ function Rutas({ volverInicio }) {
                     </h4>
 
                     <ol className="space-y-4">
-                      {ruta.paradas.map((parada) => (
-                        <li key={parada.sitio} className="flex gap-4">
+                      {(ruta.paradas || []).map((parada, indice) => (
+                        <li
+                          key={parada.sitio || indice}
+                          className="flex gap-4"
+                        >
                           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#30382F] text-xs text-[#F2EFE6]">
-                            {parada.orden}
+                            {parada.orden || indice + 1}
                           </span>
 
                           <div>
-                            <p className="font-medium">{parada.nombre}</p>
+                            <p className="font-medium">
+                              {parada.nombre || "Lugar sin nombre"}
+                            </p>
 
                             <p className="mt-1 text-sm text-[#30382F]/60">
-                              {parada.direccion}
+                              {parada.direccion || "Sin dirección"}
                             </p>
 
                             <p className="mt-1 text-xs text-[#30382F]/60">
-                              Horario: {parada.hora_apertura} - {parada.hora_cierre}
+                              Horario: {parada.hora_apertura || "--"} -{" "}
+                              {parada.hora_cierre || "--"}
                             </p>
                           </div>
                         </li>
@@ -206,7 +217,8 @@ function Rutas({ volverInicio }) {
                       </span>
 
                       <span className="font-semibold">
-                        ${Number(ruta.costo_total).toLocaleString("es-CO")}
+                        $
+                        {Number(ruta.costo_total || 0).toLocaleString("es-CO")}
                       </span>
                     </div>
                   </div>
