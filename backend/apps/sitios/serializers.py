@@ -1,9 +1,14 @@
 from rest_framework import serializers
+
+from apps.categorias.models import Categoria
+from apps.resenas.models import Resena
 from apps.sitios.models import SitioCultural
 
 
 class SitioCulturalSerializer(serializers.ModelSerializer):
+    categoria = serializers.PrimaryKeyRelatedField(queryset=Categoria.activos.all())
     categoria_nombre = serializers.CharField(source="categoria.nombre", read_only=True)
+    calificacion = serializers.SerializerMethodField()
 
     class Meta:
         model = SitioCultural
@@ -20,11 +25,15 @@ class SitioCulturalSerializer(serializers.ModelSerializer):
             "hora_apertura",
             "hora_cierre",
             "costo_entrada",
+            "calificacion",
             "activo",
             "creado_en",
             "actualizado_en",
         ]
         read_only_fields = ["id", "activo", "creado_en", "actualizado_en"]
+
+    def get_calificacion(self, obj):
+        return Resena.promedio(sitio=obj)
 
     def validate(self, attrs):
         hora_apertura = attrs.get(

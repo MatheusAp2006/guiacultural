@@ -1,7 +1,7 @@
 """
 Eventos culturales (HU05, HU06, HU07).
 
-    GET     /api/eventos/                 público        eventos activos
+    GET     /api/eventos/                 público        eventos activos vigentes (fecha >= hoy)
     GET     /api/eventos/{id}/            público        detalle de evento
     POST    /api/eventos/                 administrador  crear
     PATCH   /api/eventos/{id}/            administrador  editar
@@ -11,6 +11,8 @@ Eventos culturales (HU05, HU06, HU07).
 
 Responsable: Isaac Mosquera.
 """
+from django.utils import timezone
+
 from apps.eventos.models import EventoCultural
 from apps.eventos.serializers import EventoCulturalSerializer
 from core.permissions import AdminEscribeTodosLeen
@@ -26,3 +28,9 @@ class EventoCulturalViewSet(ViewSetBorradoLogico):
     filterset_fields = ["categoria", "sitio", "fecha", "tipo"]
     search_fields = ["nombre", "descripcion", "tipo"]
     ordering_fields = ["fecha", "hora", "nombre", "creado_en"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.action == "list":
+            return queryset.filter(fecha__gte=timezone.localdate())
+        return queryset
