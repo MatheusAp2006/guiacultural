@@ -1,0 +1,340 @@
+newman
+
+GuíaCultural - Autenticación, Rutas, Reseñas y Favoritos (HU08-HU13)
+
+❏ 0. Preparación
+↳ Login administrador (guarda el token)
+  POST http://127.0.0.1:8000/api/auth/login/ [200 OK, 1.11kB, 255ms]
+  ✓  Responde 200
+  ✓  Devuelve access y refresh
+  ✓  El usuario es administrador
+
+↳ Crear categoría de prueba
+  POST http://127.0.0.1:8000/api/categorias/ [201 Created, 521B, 26ms]
+  ✓  Responde 201
+
+↳ Crear sitio A
+  POST http://127.0.0.1:8000/api/sitios/ [201 Created, 785B, 66ms]
+  ✓  Responde 201
+
+↳ Crear sitio B
+  POST http://127.0.0.1:8000/api/sitios/ [201 Created, 782B, 66ms]
+  ✓  Responde 201
+
+↳ Crear evento futuro
+  POST http://127.0.0.1:8000/api/eventos/ [201 Created, 688B, 25ms]
+  ✓  Responde 201
+
+❏ 1. Autenticación (HU13)
+↳ Registro de visitante
+  POST http://127.0.0.1:8000/api/auth/registro/ [201 Created, 553B, 277ms]
+  ✓  Responde 201
+  ✓  Queda con rol VISITANTE
+  ✓  No devuelve la contraseña
+
+↳ Registro con correo repetido (falla)
+  POST http://127.0.0.1:8000/api/auth/registro/ [400 Bad Request, 466B, 63ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo email
+
+↳ Registro con contraseñas distintas (falla)
+  POST http://127.0.0.1:8000/api/auth/registro/ [400 Bad Request, 464B, 59ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo password2
+
+↳ Registro intentando ser ADMIN (se ignora el rol)
+  POST http://127.0.0.1:8000/api/auth/registro/ [201 Created, 544B, 274ms]
+  ✓  Responde 201
+  ✓  Queda como VISITANTE
+
+↳ Login visitante (guarda el token)
+  POST http://127.0.0.1:8000/api/auth/login/ [200 OK, 1.18kB, 243ms]
+  ✓  Responde 200
+  ✓  Devuelve access y refresh
+
+↳ Login con contraseña incorrecta (falla)
+  POST http://127.0.0.1:8000/api/auth/login/ [401 Unauthorized, 480B, 269ms]
+  ✓  Responde 401
+  ✓  Formato de error uniforme
+
+↳ Refresh: renovar el access token
+  POST http://127.0.0.1:8000/api/auth/refresh/ [200 OK, 608B, 56ms]
+  ✓  Responde 200
+  ✓  Devuelve un access nuevo
+
+↳ Refresh con token inválido (falla)
+  POST http://127.0.0.1:8000/api/auth/refresh/ [401 Unauthorized, 461B, 44ms]
+  ✓  Responde 401
+  ✓  Formato de error uniforme
+
+↳ Ver mi perfil (yo)
+  GET http://127.0.0.1:8000/api/auth/yo/ [200 OK, 565B, 57ms]
+  ✓  Responde 200
+  ✓  Es el perfil del visitante
+  ✓  Trae rol y correo
+
+↳ Ver mi perfil sin token (falla)
+  GET http://127.0.0.1:8000/api/auth/yo/ [401 Unauthorized, 491B, 49ms]
+  ✓  Responde 401
+  ✓  Formato de error uniforme
+
+↳ Editar mi nombre (yo)
+  PATCH http://127.0.0.1:8000/api/auth/yo/ [200 OK, 572B, 55ms]
+  ✓  Responde 200
+  ✓  Nombre actualizado
+
+↳ Visitante pide listado de usuarios (403)
+  GET http://127.0.0.1:8000/api/auth/usuarios/ [403 Forbidden, 437B, 53ms]
+  ✓  Responde 403
+  ✓  Formato de error uniforme
+
+↳ Administrador lista usuarios
+  GET http://127.0.0.1:8000/api/auth/usuarios/ [200 OK, 1.53kB, 59ms]
+  ✓  Responde 200
+  ✓  Listado paginado con conteo y resultados
+
+❏ 2. Rutas (HU08 - HU09)
+↳ Listar rutas (público)
+  GET http://127.0.0.1:8000/api/rutas/ [200 OK, 1.01kB, 67ms]
+  ✓  Responde 200
+  ✓  Listado paginado con conteo y resultados
+
+↳ CP09 Ruta con un solo sitio (falla)
+  POST http://127.0.0.1:8000/api/rutas/ [400 Bad Request, 488B, 54ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo sitios
+  ✓  Pide mínimo dos sitios
+
+↳ Ruta con sitio repetido (falla)
+  POST http://127.0.0.1:8000/api/rutas/ [400 Bad Request, 494B, 60ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo sitios
+
+↳ Ruta con orden no consecutivo (falla)
+  POST http://127.0.0.1:8000/api/rutas/ [400 Bad Request, 501B, 59ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo sitios
+
+↳ Visitante intenta crear ruta (403)
+  POST http://127.0.0.1:8000/api/rutas/ [403 Forbidden, 460B, 55ms]
+  ✓  Responde 403
+  ✓  Formato de error uniforme
+
+↳ Crear ruta sin token (falla)
+  POST http://127.0.0.1:8000/api/rutas/ [401 Unauthorized, 485B, 44ms]
+  ✓  Responde 401
+  ✓  Formato de error uniforme
+
+↳ Crear ruta con dos sitios
+  POST http://127.0.0.1:8000/api/rutas/ [201 Created, 922B, 75ms]
+  ✓  Responde 201
+  ✓  Paradas en orden 1, 2
+  ✓  La primera parada es el sitio A
+
+↳ Ver detalle de la ruta (público)
+  GET http://127.0.0.1:8000/api/rutas/2/ [200 OK, 931B, 57ms]
+  ✓  Responde 200
+  ✓  Paradas con dirección, horario y costo
+  ✓  Costo total = 18000
+
+↳ Filtrar rutas por categoría
+  GET http://127.0.0.1:8000/api/rutas/?categoria=2 [200 OK, 1.01kB, 60ms]
+  ✓  Responde 200
+  ✓  Listado paginado con conteo y resultados
+  ✓  Aparece la ruta creada
+
+↳ Editar ruta
+  PATCH http://127.0.0.1:8000/api/rutas/2/ [200 OK, 938B, 66ms]
+  ✓  Responde 200
+  ✓  Descripción actualizada
+
+↳ Desactivar ruta (borrado lógico)
+  DELETE http://127.0.0.1:8000/api/rutas/2/ [204 No Content, 319B, 62ms]
+  ✓  Responde 204
+
+↳ Ruta desactivada ya no se ve (404)
+  GET http://127.0.0.1:8000/api/rutas/2/ [404 Not Found, 445B, 51ms]
+  ✓  Responde 404
+  ✓  Formato de error uniforme
+
+↳ Administrador ve rutas inactivas
+  GET http://127.0.0.1:8000/api/rutas/inactivos/ [200 OK, 1.01kB, 66ms]
+  ✓  Responde 200
+  ✓  Listado paginado con conteo y resultados
+  ✓  Está la ruta desactivada
+
+↳ Visitante pide rutas inactivas (403)
+  GET http://127.0.0.1:8000/api/rutas/inactivos/ [403 Forbidden, 437B, 50ms]
+  ✓  Responde 403
+  ✓  Formato de error uniforme
+
+↳ Reactivar ruta
+  POST http://127.0.0.1:8000/api/rutas/2/reactivar/ [200 OK, 913B, 61ms]
+  ✓  Responde 200
+  ✓  Queda activa
+
+❏ 3. Reseñas (HU10 - HU11)
+↳ CP12 Reseñar sin token (falla)
+  POST http://127.0.0.1:8000/api/resenas/ [401 Unauthorized, 485B, 50ms]
+  ✓  Responde 401
+  ✓  Formato de error uniforme
+
+↳ CP10 Puntuación fuera de rango (falla)
+  POST http://127.0.0.1:8000/api/resenas/ [400 Bad Request, 497B, 56ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo puntuacion
+
+↳ Puntuación 0 (falla)
+  POST http://127.0.0.1:8000/api/resenas/ [400 Bad Request, 497B, 56ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo puntuacion
+
+↳ Comentario de más de 500 caracteres (falla)
+  POST http://127.0.0.1:8000/api/resenas/ [400 Bad Request, 496B, 54ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo comentario
+
+↳ Reseña a sitio y evento a la vez (falla)
+  POST http://127.0.0.1:8000/api/resenas/ [400 Bad Request, 504B, 66ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo sitio
+
+↳ Reseñar un sitio
+  POST http://127.0.0.1:8000/api/resenas/ [201 Created, 564B, 62ms]
+  ✓  Responde 201
+  ✓  Queda a nombre del visitante
+  ✓  Puntuación 4
+
+↳ Reseñar un evento
+  POST http://127.0.0.1:8000/api/resenas/ [201 Created, 553B, 62ms]
+  ✓  Responde 201
+
+↳ Listar reseñas del sitio (público)
+  GET http://127.0.0.1:8000/api/resenas/?sitio=3 [200 OK, 650B, 60ms]
+  ✓  Responde 200
+  ✓  Listado paginado con conteo y resultados
+  ✓  Aparece la reseña
+
+↳ Promedio del sitio
+  GET http://127.0.0.1:8000/api/resenas/promedio/?sitio=3 [200 OK, 360B, 55ms]
+  ✓  Responde 200
+  ✓  Promedio 4 con 1 reseña
+
+↳ Mis reseñas
+  GET http://127.0.0.1:8000/api/resenas/?mias=true [200 OK, 868B, 64ms]
+  ✓  Responde 200
+  ✓  Listado paginado con conteo y resultados
+  ✓  Tiene mis dos reseñas
+
+↳ Editar mi reseña
+  PATCH http://127.0.0.1:8000/api/resenas/3/ [200 OK, 557B, 65ms]
+  ✓  Responde 200
+  ✓  Puntuación actualizada
+
+↳ Administrador no edita reseñas ajenas (403)
+  PATCH http://127.0.0.1:8000/api/resenas/3/ [403 Forbidden, 448B, 57ms]
+  ✓  Responde 403
+  ✓  Formato de error uniforme
+
+↳ Visitante intenta ocultar (403)
+  POST http://127.0.0.1:8000/api/resenas/3/ocultar/ [403 Forbidden, 432B, 54ms]
+  ✓  Responde 403
+  ✓  Formato de error uniforme
+
+↳ Administrador oculta la reseña
+  POST http://127.0.0.1:8000/api/resenas/3/ocultar/ [200 OK, 552B, 63ms]
+  ✓  Responde 200
+  ✓  Queda oculta
+
+↳ La reseña oculta no cuenta en el promedio
+  GET http://127.0.0.1:8000/api/resenas/promedio/?sitio=3 [200 OK, 361B, 52ms]
+  ✓  Responde 200
+  ✓  Sin reseñas visibles
+
+↳ Administrador vuelve a mostrarla
+  POST http://127.0.0.1:8000/api/resenas/3/mostrar/ [200 OK, 553B, 56ms]
+  ✓  Responde 200
+  ✓  Ya no está oculta
+
+↳ Eliminar mi reseña del evento (borrado lógico)
+  DELETE http://127.0.0.1:8000/api/resenas/4/ [204 No Content, 319B, 57ms]
+  ✓  Responde 204
+
+↳ Promedio sin pasar sitio ni evento (falla)
+  GET http://127.0.0.1:8000/api/resenas/promedio/ [400 Bad Request, 463B, 46ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo sitio
+
+❏ 4. Favoritos (HU12)
+↳ Ver favoritos sin token (falla)
+  GET http://127.0.0.1:8000/api/favoritos/ [401 Unauthorized, 485B, 44ms]
+  ✓  Responde 401
+  ✓  Formato de error uniforme
+
+↳ Guardar sitio en favoritos
+  POST http://127.0.0.1:8000/api/favoritos/ [201 Created, 607B, 59ms]
+  ✓  Responde 201
+  ✓  Trae el detalle del sitio
+
+↳ CP11 Guardar el mismo sitio otra vez (falla)
+  POST http://127.0.0.1:8000/api/favoritos/ [400 Bad Request, 478B, 56ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo sitio
+
+↳ Guardar un sitio que no existe (falla)
+  POST http://127.0.0.1:8000/api/favoritos/ [400 Bad Request, 478B, 54ms]
+  ✓  Responde 400
+  ✓  Formato de error uniforme
+  ✓  Error en el campo sitio
+
+↳ Mis favoritos
+  GET http://127.0.0.1:8000/api/favoritos/ [200 OK, 693B, 56ms]
+  ✓  Responde 200
+  ✓  Listado paginado con conteo y resultados
+  ✓  Aparece el sitio guardado
+
+↳ El administrador no ve favoritos ajenos en su lista
+  GET http://127.0.0.1:8000/api/favoritos/ [200 OK, 421B, 55ms]
+  ✓  Responde 200
+  ✓  Listado paginado con conteo y resultados
+  ✓  No aparece el favorito del visitante
+
+↳ Quitar favorito (borrado lógico)
+  DELETE http://127.0.0.1:8000/api/favoritos/2/ [204 No Content, 307B, 58ms]
+  ✓  Responde 204
+
+↳ Volver a guardar reactiva el mismo registro
+  POST http://127.0.0.1:8000/api/favoritos/ [200 OK, 602B, 62ms]
+  ✓  Responde 200
+  ✓  Es el mismo id
+
+┌─────────────────────────┬───────────────────┬───────────────────┐
+│                         │          executed │            failed │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              iterations │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│                requests │                59 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│            test-scripts │                59 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│      prerequest-scripts │                 1 │                 0 │
+├─────────────────────────┼───────────────────┼───────────────────┤
+│              assertions │               135 │                 0 │
+├─────────────────────────┴───────────────────┴───────────────────┤
+│ total run duration: 5.4s                                        │
+├─────────────────────────────────────────────────────────────────┤
+│ total data received: 15.97kB (approx)                           │
+├─────────────────────────────────────────────────────────────────┤
+│ average response time: 73ms [min: 25ms, max: 277ms, s.d.: 58ms] │
+└─────────────────────────────────────────────────────────────────┘
