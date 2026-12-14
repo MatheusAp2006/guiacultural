@@ -1,0 +1,49 @@
+# PostgreSQL para el desarrollo local de GuíaCultural.
+# Es la misma base de datos para los cuatro integrantes.
+#
+#   Levantar:  docker compose up -d
+#   Detener:   docker compose down       (conserva los datos)
+#   Borrar:    docker compose down -v    (BORRA todos los datos)
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: guiacultural_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: guiacultural
+      POSTGRES_USER: guiacultural
+      POSTGRES_PASSWORD: guiacultural
+    ports:
+      # El puerto del computador se toma de DB_PORT en el .env (5432 si no existe).
+      # El de la derecha es el puerto dentro del contenedor y no cambia.
+      # Si tienes PostgreSQL instalado en Windows, usa en tu .env un puerto libre.
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - datos_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guiacultural -d guiacultural"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # SonarQube: análisis de calidad del código (requisito 5.5).
+  # No arranca con "docker compose up -d"; solo con el perfil "calidad":
+  #   docker compose --profile calidad up -d sonarqube
+  # Interfaz web: http://localhost:9000  (primer ingreso: admin / admin)
+  sonarqube:
+    image: sonarqube:community
+    container_name: guiacultural_sonarqube
+    profiles: ["calidad"]
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube_datos:/opt/sonarqube/data
+      - sonarqube_extensiones:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+
+volumes:
+  datos_postgres:
+  sonarqube_datos:
+  sonarqube_extensiones:
+  sonarqube_logs:
